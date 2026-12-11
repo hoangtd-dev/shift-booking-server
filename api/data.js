@@ -19,7 +19,7 @@ export default route(['GET', 'PUT'], async ({ req, res, user, body }) => {
   // Danh sách đã gắn updatedBy / updatedAt được ghi và trả về để client cập nhật bản local
   const now = new Date().toISOString();
   const saved = await Promise.all(entries.map(async ([k, list]) => {
-    const stamped = stamp(await readJson(k, []), list, user.username, now);
+    const stamped = stamp(await readJson(k, []), list, user.displayName, now);
     await writeJson(k, stamped);
     return [k, stamped];
   }));
