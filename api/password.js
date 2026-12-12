@@ -10,8 +10,10 @@ export default route(['POST'], async ({ res, user, body }) => {
   if (next.length < 8) return send(res, 400, { error: 'New password must be at least 8 characters.' });
   const users = await loadUsers();
   const me = users.find((u) => u.username === user.username);
+  if (next === current) return send(res, 400, { error: 'The new password must be different from the current one.' });
   if (!me || !(await verifyHash(current, me.passwordHash))) return send(res, 403, { error: 'Current password is wrong.' });
   Object.assign(me, await newPasswordFields(next));
+  delete me.mustChangePassword;
   await saveUsers(users);
-  return send(res, 200, { token: await signToken(user) });
-});
+  return send(res, 200, { token: await signToken({ ...user, mustChange: false }) });
+}, { allowTemporary: true });
