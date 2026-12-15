@@ -29,8 +29,8 @@ export default route(['GET', 'PUT', 'POST', 'DELETE'], async ({ req, res, user, 
     const { start, end, hours } = body;
     const entries = Object.entries(hours && typeof hours === 'object' ? hours : {}).filter(([, h]) => Number.isFinite(h) && h >= 0);
     const date = /^\d{4}-\d{2}-\d{2}$/;
-    if (!date.test(start || '') || !date.test(end || '') || end < start || !entries.length) {
-      return send(res, 400, { error: 'A from date, a to date and the hours are required.' });
+    if (!date.test(start || '') || !date.test(end || '') || (Date.parse(end) - Date.parse(start)) / 86400000 !== 6 || new Date(start).getUTCDay() !== 1 || !entries.length) {
+      return send(res, 400, { error: 'A Monday to Sunday week and the hours are required.' });
     }
     const id = `${start}_${end}`;
     data.periods = data.periods.filter((p) => p.id !== id).concat({ id, start, end, hours: Object.fromEntries(entries), ...stampOf })
