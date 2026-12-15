@@ -7,7 +7,7 @@ import { readJson, writeJson } from '../lib/store.js';
    GET: danh sách. POST {staff, reason, effectiveDate}: thêm. DELETE {id, done?}: done = "Mark done" (chỉ admin / superadmin);
    không done = xoá (chỉ người tạo ticket hoặc superadmin).
    Có endpoint riêng (không đi qua /api/data) để nhiều người thêm cùng lúc không ghi đè lên nhau bằng bản cache cũ. */
-const REASONS = ['shift-removed', 'shift-added'];
+const REASONS = ['shift-removed', 'shift-added', 'shift-updated'];
 const load = async () => {
   const list = await readJson('tickets', []);
   return Array.isArray(list) ? list : [];
