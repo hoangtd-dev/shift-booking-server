@@ -4,8 +4,8 @@ import { readJson, writeJson } from '../lib/store.js';
 
 /* Overtime flag (chỉ admin / superadmin), tách khỏi dữ liệu lịch:
    flags: [{ staff, by, at }] - do admin tự đánh dấu, không liên quan việc tính overtime
-   periods: [{ id, start, weeks: 1|2, hours: { tên: giờ }, by, at }] - lịch sử giờ làm superadmin import
-   GET: cả hai. PUT {staff, flagged}: đặt / bỏ cờ. POST {start, weeks, hours}: lưu 1 kỳ (cùng kỳ thì thay). DELETE {id}: xoá 1 kỳ. */
+   periods: [{ id, start, end, hours: { tên: giờ }, by, at }] - lịch sử giờ làm superadmin import
+   GET: cả hai. PUT {staff, flagged}: đặt / bỏ cờ. POST {start, end, hours}: lưu 1 kỳ (cùng kỳ thì thay). DELETE {id}: xoá 1 kỳ. */
 const load = async () => {
   const saved = await readJson('overtime', {});
   return { flags: Array.isArray(saved?.flags) ? saved.flags : [], periods: Array.isArray(saved?.periods) ? saved.periods : [] };
@@ -26,13 +26,14 @@ export default route(['GET', 'PUT', 'POST', 'DELETE'], async ({ req, res, user, 
     data.flags = data.flags.filter((f) => f.staff !== staff);
     if (body.flagged) data.flags.push({ staff, ...stampOf });
   } else if (req.method === 'POST') {
-    const { start, weeks, hours } = body;
+    const { start, end, hours } = body;
     const entries = Object.entries(hours && typeof hours === 'object' ? hours : {}).filter(([, h]) => Number.isFinite(h) && h >= 0);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || ![1, 2].includes(weeks) || !entries.length) {
-      return send(res, 400, { error: 'A start date, 1 or 2 weeks and the hours are required.' });
+    const date = /^\d{4}-\d{2}-\d{2}$/;
+    if (!date.test(start || '') || !date.test(end || '') || end < start || !entries.length) {
+      return send(res, 400, { error: 'A from date, a to date and the hours are required.' });
     }
-    const id = `${start}-${weeks}`;
-    data.periods = data.periods.filter((p) => p.id !== id).concat({ id, start, weeks, hours: Object.fromEntries(entries), ...stampOf })
+    const id = `${start}_${end}`;
+    data.periods = data.periods.filter((p) => p.id !== id).concat({ id, start, end, hours: Object.fromEntries(entries), ...stampOf })
       .sort((a, b) => a.start.localeCompare(b.start));
   } else data.periods = data.periods.filter((p) => p.id !== body.id);
 
