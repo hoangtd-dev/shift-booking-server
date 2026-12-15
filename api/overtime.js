@@ -2,7 +2,7 @@ import { isAdmin } from '../lib/access.js';
 import { route, send } from '../lib/http.js';
 import { readJson, writeJson } from '../lib/store.js';
 
-/* Overtime flag (chỉ admin / superadmin), tách khỏi dữ liệu lịch:
+/* Overtime flag, tách khỏi dữ liệu lịch (trang quản lý chỉ admin / superadmin; staff chỉ đọc phần cần cho Overview):
    flags: [{ staff, by, at }] - do admin tự đánh dấu, không liên quan việc tính overtime
    periods: [{ id, start, end, hours: { tên: giờ }, by, at }] - lịch sử giờ làm superadmin import
    GET: cả hai. PUT {staff, flagged}: đặt / bỏ cờ. POST {start, end, hours}: lưu 1 kỳ (cùng kỳ thì thay). DELETE {id}: xoá 1 kỳ. */
@@ -12,7 +12,12 @@ const load = async () => {
 };
 
 export default route(['GET', 'PUT', 'POST', 'DELETE'], async ({ req, res, user, body }) => {
-  if (!isAdmin(user.role)) return send(res, 403, { error: 'Only an admin can see overtime flags.' });
+  // staff chỉ được đọc, để Overview gộp giờ giống admin: tên được flag và giờ từng tuần, không kèm ai / lúc nào
+  if (!isAdmin(user.role)) {
+    if (req.method !== 'GET') return send(res, 403, { error: 'Only an admin can change overtime flags.' });
+    const { flags, periods } = await load();
+    return send(res, 200, { flags: flags.map(({ staff }) => ({ staff })), periods: periods.map(({ by, at, ...p }) => p) });
+  }
   if ((req.method === 'POST' || req.method === 'DELETE') && user.role !== 'superadmin') {
     return send(res, 403, { error: 'Only the super admin can import or delete periods.' });
   }

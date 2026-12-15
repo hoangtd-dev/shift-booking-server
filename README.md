@@ -1,6 +1,6 @@
 # Roster server
 
-Vercel Functions: `POST /api/login`, `GET|PUT /api/data`, `GET|PUT /api/settings`, `/api/users` (chỉ superadmin), `GET|POST|DELETE /api/tickets`, `/api/overtime` (admin).
+Vercel Functions: `POST /api/login`, `GET|PUT /api/data`, `GET|PUT /api/settings`, `/api/users` (chỉ superadmin), `GET|POST|DELETE /api/tickets`, `/api/overtime` (admin; staff chỉ đọc).
 Dữ liệu là file JSON trong Vercel Blob (private); không có `BLOB_READ_WRITE_TOKEN` thì ghi vào `.data/`.
 
 ## Local
